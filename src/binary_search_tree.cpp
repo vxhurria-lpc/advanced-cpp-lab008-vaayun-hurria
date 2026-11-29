@@ -20,23 +20,29 @@ void BinarySearchTree::deleteSubtree(TreeNode* node) {
 }
 
 bool BinarySearchTree::insert(int value) {
-    (void)value;
-    throw std::logic_error("Student implementation required: insert");
+    if (searchRecursive(root_, value)) {
+        return false; // Value already exists in the tree
+    }
+    root_ = insertRecursive(root_, value);
+    ++size_;
+    return true;
 }
 
 bool BinarySearchTree::remove(int value) {
-    (void)value;
-    throw std::logic_error("Student implementation required: remove");
+    if (!searchRecursive(root_, value)) {
+        return false; // Value not found in the tree
+    }
+    root_ = removeRecursive(root_, value);
+    --size_;
+    return true;
 }
 
 bool BinarySearchTree::search(int value) const {
-    (void)value;
-    throw std::logic_error("Student implementation required: search");
+    return searchRecursive(root_, value);
 }
 
 bool BinarySearchTree::contains(int value) const {
-    (void)value;
-    throw std::logic_error("Student implementation required: contains");
+    return search(value);
 }
 
 bool BinarySearchTree::empty() const noexcept {
@@ -84,52 +90,110 @@ int BinarySearchTree::maximum() const {
 }
 
 TreeNode* BinarySearchTree::insertRecursive(TreeNode* node, int value) {
-    (void)node;
-    (void)value;
-    throw std::logic_error("Student implementation required: insertRecursive");
+    if (node == nullptr) {
+        return new TreeNode(value);
+    }
+
+    if (value < node->value) {
+        node->left = insertRecursive(node->left, value);
+    } else if (value > node->value) {
+        node->right = insertRecursive(node->right, value);
+    }
+
+    return node;
 }
 
 TreeNode* BinarySearchTree::removeRecursive(TreeNode* node, int value) {
-    (void)node;
-    (void)value;
-    throw std::logic_error("Student implementation required: removeRecursive");
+    if (node == nullptr) {
+        return nullptr;
+    }
+
+    if (value < node->value) {
+        node->left = removeRecursive(node->left, value);
+        return node;
+    } else if (value > node->value) {
+        node->right = removeRecursive(node->right, value);
+        return node;
+    } else {
+        // Node to be deleted found
+        if (node->left == nullptr) {
+            TreeNode* temp = node->right;
+            delete node;
+            return temp;
+        } else if (node->right == nullptr) {
+            TreeNode* temp = node->left;
+            delete node;
+            return temp;
+        }
+
+        const int minValue = minimumRecursive(node->right);
+        node->value = minValue;
+        node->right = removeRecursive(node->right, minValue);
+        return node;
+    }
+    
 }
 
 bool BinarySearchTree::searchRecursive(const TreeNode* node, int value) const {
-    (void)node;
-    (void)value;
-    throw std::logic_error("Student implementation required: searchRecursive");
+    if (node == nullptr) {
+        return false;
+    }
+
+    if (value == node->value) {
+        return true;
+    } else if (value < node->value) {
+        return searchRecursive(node->left, value);
+    } else {
+        return searchRecursive(node->right, value);
+    }
 }
 
 void BinarySearchTree::inorderRecursive(const TreeNode* node, std::vector<int>& result) const {
-    (void)node;
-    (void)result;
-    throw std::logic_error("Student implementation required: inorderRecursive");
+    if (node == nullptr) {
+        return;
+    }
+
+    inorderRecursive(node->left, result);
+    result.push_back(node->value);
+    inorderRecursive(node->right, result);
 }
 
 void BinarySearchTree::preorderRecursive(const TreeNode* node, std::vector<int>& result) const {
-    (void)node;
-    (void)result;
-    throw std::logic_error("Student implementation required: preorderRecursive");
+    if (node == nullptr) {
+        return;
+    }
+    result.push_back(node->value);
+    preorderRecursive(node->left, result);
+    preorderRecursive(node->right, result);
 }
 
 void BinarySearchTree::postorderRecursive(const TreeNode* node, std::vector<int>& result) const {
-    (void)node;
-    (void)result;
-    throw std::logic_error("Student implementation required: postorderRecursive");
+    if (node == nullptr) {
+        return;
+    }
+    postorderRecursive(node->left, result);
+    postorderRecursive(node->right, result);
+    result.push_back(node->value);
 }
 
 int BinarySearchTree::heightRecursive(const TreeNode* node) const {
-    (void)node;
-    throw std::logic_error("Student implementation required: heightRecursive");
+    if (node == nullptr) {
+        return 0;
+    }
+
+    return 1 + std::max(heightRecursive(node->left), heightRecursive(node->right));
 }
 
 int BinarySearchTree::minimumRecursive(const TreeNode* node) const {
-    (void)node;
-    throw std::logic_error("Student implementation required: minimumRecursive");
+    if (node->left == nullptr) {
+        return node->value;
+    }
+    return minimumRecursive(node->left);
 }
 
 int BinarySearchTree::maximumRecursive(const TreeNode* node) const {
-    (void)node;
-    throw std::logic_error("Student implementation required: maximumRecursive");
+    if (node->right == nullptr) {
+        return node->value;
+    }
+    return maximumRecursive(node->right);
 }
